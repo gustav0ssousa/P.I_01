@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/idp_database
+    volumes:
+      # Mapeia as pastas do seu PC para dentro do Docker
+      - ./app:/app/app
+      - ./assets:/app/assets
+      - ./data:/app/data
+      - ./models:/app/models
+
+  # CORREÇÃO: 'db' deve estar indentado (2 espaços) para ficar dentro de 'services'
+  db:
+    image: postgres:15
+    ports:
+      - "5432:5432"  # Permite acesso externo (DBeaver, pgAdmin)
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: idp_database
+    volumes:
+      # Usando mapeamento de pasta local conforme sua configuração original
+      - ./data/db:/var/lib/postgresql/data
+
+# Removi a seção 'volumes: pgdata:' do final pois você está usando 
+# mapeamento de pasta local (bind mount) acima, então ela era inútil.

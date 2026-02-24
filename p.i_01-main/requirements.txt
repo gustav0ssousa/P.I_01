@@ -1,0 +1,11 @@
+streamlit
+opencv-python-headless
+pytesseract
+pdf2image
+python-docx
+scikit-learn
+pandas
+numpy
+fpdf
+psycopg2-binary
+sqlalchemy

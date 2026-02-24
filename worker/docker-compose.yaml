@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # O Dashboard (Frontend)
+  app:
+    build: .
+    command: streamlit run app.py
+    ports:
+      - "8501:8501"
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/demo_db
+    volumes:
+      - .:/app
+      - shared_models:/app/models # Compartilha pasta com Worker
+
+  # O Worker (Backend Invisível)
+  worker:
+    build: .
+    command: python worker.py # Roda o script do worker
+    depends_on:
+      - db
+    environment:
+      - DATABASE_URL=postgresql://user:password@db:5432/demo_db
+    volumes:
+      - .:/app
+      - shared_models:/app/models # Compartilha pasta com App
+
+  # O Banco de Dados
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: demo_db
+    ports:
+      - "5433:5432"
+
+volumes:
+  shared_models:
